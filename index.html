@@ -13,26 +13,22 @@
     .small { font-size: 13px; color: #444; }
     .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono', monospace; }
     footer { padding: 16px; text-align: center; color: #666; font-size: 12px; }
-
-    /* Messenger の配色（ここにまとめる） */
-df-messenger {
-  --df-messenger-primary-color: #1e3a8a;   /* タイトルバー：より深い青 */
-  --df-messenger-font-color: #ffffff;      /* タイトル文字色：白 */
-
-  --df-messenger-bot-message: #4b5563;     /* Bot背景：濃いグレー */
-  --df-messenger-user-message: #1d4ed8;    /* User背景：濃い青 */
-
-  --df-messenger-chip-color: #1f2937;      /* チップ文字色 */
-  --df-messenger-chip-border-color: #1f2937;
-  --df-messenger-font-family: system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans JP',sans-serif;
-}
-
-/* ② 吹き出し内の文字色を強制上書き（環境差吸収） */
-df-messenger-chat-bubble df-message {
-  color: #000000 !important;
-}
-
-
+    df-messenger {
+      --df-messenger-primary-color: #1e3a8a;
+      --df-messenger-font-color: #ffffff;
+      --df-messenger-bot-message: #4b5563;
+      --df-messenger-user-message: #1d4ed8;
+      --df-messenger-chip-color: #1f2937;
+      --df-messenger-chip-border-color: #1f2937;
+      --df-messenger-font-family: system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans JP',sans-serif;
+    }
+    df-messenger-chat-bubble df-message {
+      color: #000000 !important;
+    }
+    @media (max-width: 768px) {
+      .container { padding: 30px; }
+      h1 { font-size: 1.5em; }
+    }
   </style>
 </head>
 <body>
@@ -45,8 +41,6 @@ df-messenger-chat-bubble df-message {
       Please answer the reading comprehension test by interacting with the chatbot at the bottom right.
     </p>
   </main>
-
-  <!-- 先にコンポーネントを置く -->
   <df-messenger
     intent="WELCOME"
     chat-title="ReadingAI-DA"
@@ -54,9 +48,47 @@ df-messenger-chat-bubble df-message {
     language-code="ja"
     chat-icon="">
   </df-messenger>
-
-  <!-- その直後にブートストラップJS -->
   <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const df = document.querySelector('df-messenger');
+      df.addEventListener('df-messenger-loaded', () => {
+        setTimeout(() => {
+          try {
+            const chat = df.shadowRoot.querySelector('df-messenger-chat');
+            const userInput = chat.shadowRoot.querySelector('df-messenger-user-input');
+            const style = document.createElement('style');
+            style.textContent = `
+              * {
+                outline: none !important;
+                box-shadow: none !important;
+              }
+              input {
+                outline: none !important;
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+                font-size: 1.2em !important;
+              }
+              .input-box-wrapper,
+              .input-box-wrapper:focus-within {
+                border: 1px solid #e0e0e0 !important;
+                box-shadow: none !important;
+              }
+            `;
+            userInput.shadowRoot.appendChild(style);
+            const input = userInput.shadowRoot.querySelector('input');
+            if (input) {
+              input.placeholder = '回答を入力...';
+            }
+            console.log('スタイル注入成功');
+          } catch(e) {
+            console.error('スタイル注入失敗:', e);
+          }
+        }, 1000);
+      });
+    });
+  </script>
 
   <footer>© 2025 JLPT 読解 AI-DA（研究用デモ）</footer>
 </body>
